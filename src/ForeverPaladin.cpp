@@ -55,6 +55,7 @@
 #include "ScriptMgr.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
+#include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
@@ -62,6 +63,7 @@
 #include "WorldPacket.h"
 
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <unordered_map>
 
@@ -401,11 +403,11 @@ class spell_holy_strike : public SpellScript
 
         if (!config.cooldown)
         {
-            player->RemoveSpellCooldown(SPELL_HOLY_STRIKE, true);
+            player->GetSpellHistory()->ResetCooldown(SPELL_HOLY_STRIKE, true);
             return;
         }
 
-        player->AddSpellCooldown(SPELL_HOLY_STRIKE, 0, config.cooldown, true);
+        player->GetSpellHistory()->AddCooldown(SPELL_HOLY_STRIKE, 0, std::chrono::milliseconds(config.cooldown));
 
         WorldPacket data(SMSG_SPELL_COOLDOWN, 8 + 1 + 4 + 4);
         data << player->GetGUID();
